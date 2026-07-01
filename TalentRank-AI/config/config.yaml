@@ -1,0 +1,177 @@
+# =============================================================================
+# TalentRank AI — Central Configuration
+# =============================================================================
+# All weights, thresholds, and paths are controlled from this file.
+# Modify weights to tune ranking behavior without changing source code.
+
+# =============================================================================
+# Paths
+# =============================================================================
+paths:
+  candidates_file: "data/candidates.jsonl"
+  job_description: "data/job_description.docx"
+  output_file: "output/submission.csv"
+  model_dir: "models/all-MiniLM-L6-v2"
+  log_file: "output/talentrank.log"
+
+# =============================================================================
+# Retrieval Settings
+# =============================================================================
+retrieval:
+  stage1_top_k: 5000          # Candidates kept after TF-IDF filter
+  stage2_top_k: 100           # Final top-k output
+  tfidf_batch_size: 1000      # Candidates per TF-IDF batch
+  embedding_batch_size: 64    # Candidates per embedding batch
+  tfidf_max_features: 10000   # Max TF-IDF vocabulary size
+  tfidf_ngram_range: [1, 2]   # Uni + bigrams
+
+# =============================================================================
+# Hybrid Scoring Weights  (must sum to 1.0)
+# =============================================================================
+scoring_weights:
+  semantic: 0.35          # Semantic skill match with JD
+  career: 0.20            # Career progression & relevance
+  experience: 0.15        # Experience fit (range alignment)
+  behavior: 0.15          # Redrob behavioral signals
+  education: 0.05         # Degree & institution quality
+  certification: 0.05     # Relevant certifications
+  consistency: 0.05       # Profile integrity & consistency
+
+# =============================================================================
+# Experience Fit Settings
+# =============================================================================
+experience_fit:
+  over_experience_penalty_start: 5   # Years over max_exp to start penalizing
+  over_experience_max_penalty: 0.4   # Max penalty for severely overqualified
+  under_experience_decay: 0.08       # Penalty per year under min_exp
+  default_min_exp: 3                 # Fallback if JD doesn't specify
+  default_max_exp: 8                 # Fallback if JD doesn't specify
+
+# =============================================================================
+# Education Settings
+# =============================================================================
+education:
+  tier_scores:
+    tier_1: 1.0
+    tier_2: 0.80
+    tier_3: 0.60
+    tier_4: 0.40
+    unknown: 0.50
+  degree_scores:
+    phd: 1.0
+    doctorate: 1.0
+    masters: 0.85
+    m.tech: 0.85
+    m.e.: 0.85
+    mba: 0.80
+    m.sc: 0.78
+    bachelors: 0.70
+    b.tech: 0.70
+    b.e.: 0.70
+    b.sc: 0.65
+    diploma: 0.45
+    other: 0.50
+  relevant_fields:
+    - "computer science"
+    - "artificial intelligence"
+    - "machine learning"
+    - "data science"
+    - "information technology"
+    - "software engineering"
+    - "electronics"
+    - "electrical engineering"
+    - "mathematics"
+    - "statistics"
+    - "physics"
+    - "information systems"
+    - "computer engineering"
+
+# =============================================================================
+# Behavioral Signal Weights (must sum to 1.0)
+# =============================================================================
+behavior:
+  weights:
+    open_to_work: 0.15
+    recruiter_response_rate: 0.20
+    interview_completion_rate: 0.15
+    offer_acceptance_rate: 0.10
+    notice_period: 0.10
+    github_activity: 0.15
+    profile_completeness: 0.10
+    saved_by_recruiters: 0.05
+  notice_period_ideal_days: 30    # 30 days = score 1.0
+  notice_period_max_days: 180     # 180 days = score 0.0
+  github_unknown_score: 0.30      # Score when github = -1 (no account)
+  offer_acceptance_unknown: 0.50  # Score when offer_acceptance = -1
+
+# =============================================================================
+# Career Intelligence Settings
+# =============================================================================
+career:
+  seniority_levels:
+    intern: 0
+    junior: 1
+    associate: 2
+    analyst: 2
+    engineer: 3
+    specialist: 3
+    senior: 4
+    lead: 5
+    principal: 5
+    staff: 5
+    manager: 6
+    head: 7
+    director: 8
+    vp: 9
+    cto: 10
+    ceo: 10
+  gap_penalty_per_month: 0.02     # Penalty per month of employment gap
+  max_gap_penalty: 0.30           # Cap total gap penalty
+  stability_min_tenure_months: 12 # Below this = job hopping flag
+  stability_penalty_per_hop: 0.05
+
+# =============================================================================
+# Fraud Detection Thresholds
+# =============================================================================
+fraud:
+  max_skills_threshold: 50            # More than this = skill flood flag
+  skill_flood_penalty: 0.25
+  expert_low_xp_months: 24            # Expert/Advanced with fewer months = fraud
+  expert_low_xp_penalty: 0.20
+  cert_stuffing_threshold: 5          # More than 5 certs with <3yr XP
+  cert_stuffing_xp_threshold: 3       # years
+  cert_stuffing_penalty: 0.15
+  xp_mismatch_multiplier: 2.0         # claimed_xp > history_xp * this = fraud
+  xp_mismatch_penalty: 0.20
+  keyword_density_threshold: 0.40     # skill tokens / total tokens
+  keyword_density_penalty: 0.15
+
+# =============================================================================
+# Consistency Validator Settings
+# =============================================================================
+consistency:
+  overlap_penalty_per_month: 0.02
+  max_overlap_penalty: 0.20
+  xp_mismatch_tolerance: 0.30         # 30% tolerance on XP claim vs history
+  xp_mismatch_penalty: 0.15
+  skill_duration_inflation_ratio: 1.5 # skill_months / career_months > this = flag
+  skill_inflation_penalty: 0.10
+  edu_employment_gap_years: 0         # Graduation must be before first job
+
+# =============================================================================
+# Semantic Matching Settings
+# =============================================================================
+semantic:
+  model_name: "all-MiniLM-L6-v2"
+  similarity_threshold: 0.10          # Min cosine sim to count as match
+  skill_expansion: true               # Use taxonomy to expand skills
+  max_candidate_text_tokens: 512      # Truncate at this length
+
+# =============================================================================
+# Logging
+# =============================================================================
+logging:
+  level: "INFO"           # DEBUG | INFO | WARNING | ERROR
+  console: true
+  file: true
+  format: "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"

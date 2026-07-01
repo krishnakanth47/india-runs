@@ -1,0 +1,35 @@
+# TalentRank AI — Python Dependencies
+# =====================================
+# Install with: pip install -r requirements.txt
+# Python 3.9+ required
+
+# ── Core NLP & AI ──────────────────────────────────────────────────────────
+sentence-transformers>=2.2.2        # Semantic embeddings (all-MiniLM-L6-v2)
+spacy>=3.7.0                        # NER for JD parsing
+# After installing spaCy, run: python -m spacy download en_core_web_sm
+
+# ── Machine Learning ──────────────────────────────────────────────────────
+scikit-learn>=1.4.0                 # TF-IDF vectorizer, cosine similarity
+numpy>=1.26.0                       # Vectorized computations
+
+# ── Data Processing ────────────────────────────────────────────────────────
+ijson>=3.3.0                        # Memory-efficient JSON streaming
+pandas>=2.2.0                       # Optional: data inspection utilities
+python-docx>=1.1.0                  # DOCX job description parsing
+
+# ── Configuration ─────────────────────────────────────────────────────────
+pyyaml>=6.0.1                       # YAML config loading
+
+# ── BM25 (optional alternative to TF-IDF) ────────────────────────────────
+rank-bm25>=0.2.2                    # BM25 ranking algorithm
+
+# ── Web Demo ──────────────────────────────────────────────────────────────
+streamlit>=1.35.0                   # Interactive demo app
+plotly>=5.18.0                      # Score radar charts
+
+# ── Testing ───────────────────────────────────────────────────────────────
+pytest>=8.0.0                       # Unit testing framework
+pytest-cov>=4.1.0                   # Test coverage reporting
+
+# ── Utilities ─────────────────────────────────────────────────────────────
+tqdm>=4.66.0                        # Progress bars (optional)
